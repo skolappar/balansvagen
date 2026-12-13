@@ -107,11 +107,12 @@ function layout() {
 
   // Kotten står på marken till vänster om backen (inte ovanpå korten)
   L.kSize = clamp(Math.min(W, H) * 0.135, 56, 118);
+  if (H > W) L.kSize = Math.max(84, L.kSize);   // phones: a clear size by Skolappar's guide, above the cards
 
   // spelkorten längst ner, med plats för Kotten till vänster
   const n = Math.max(1, G.tray.length);
   const spel = (G.screen === 'spel' || G.screen === 'fest');
-  const inset = spel ? L.kSize * 1.18 : 0;
+  const inset = spel && W >= H ? L.kSize * 1.18 : 0;
   L.gap = Math.min(12, W * 0.020);
   const avail = W - inset - Math.max(8, W * 0.02);
   L.cardW = clamp(Math.min((avail - (n - 1) * L.gap) / n, 148), 44, 148);
@@ -124,7 +125,7 @@ function layout() {
 
   // Kotten
   L.kX = L.kSize * 0.55 + 4;
-  L.kFeet = spel ? L.cardY + L.cardH : H * 0.94;
+  L.kFeet = spel ? (W >= H ? L.cardY + L.cardH : L.cardY - 6) : H * 0.94;
 
   L.starR = clamp(Math.min(W, H) * 0.019, 7, 15);
   L.signFs = clamp(W * 0.026, 11, 20);
@@ -763,7 +764,7 @@ function drawSpel() {
 function drawIntro() {
   drawVag();
   drawSkylt(ROST.intro, true);
-  drawKotten(W / 2, L.kFeet, L.kSize, true);
+  drawKotten(W / 2, L.kFeet, Math.max(L.kSize, 112), true);
 
   const by = H * (L.portrait ? 0.66 : 0.645);
   const r = clamp(Math.min(W, H) * 0.088, 30, 74);

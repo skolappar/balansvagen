@@ -52,7 +52,7 @@ const ROST = {
   hogerMest: 'Den högra skålen vägde mest!',
   fest: 'Sex stjärnor! Bra jobbat!',
   fri: 'Lek fritt med vågen!',
-  last: 'Den skålen har redan.'
+  last: 'Den skålen är Kottens!'
 };
 
 const MODES = ['balans', 'balans', 'gissa', 'balans', 'gissa', 'balans'];
@@ -100,7 +100,8 @@ function layout() {
   // vågen: bommen ska fylla ytan mellan skylten och backen, skålarna ska rymma en hög
   L.px = W / 2;
   L.py = H * (L.portrait ? 0.415 : 0.395);
-  L.half = clamp(Math.min(W * 0.375, H * 0.30), 92, 330);
+  // the pans hang half a pan outside the beam's ends: keep them inside the screen on narrow screens
+  L.half = clamp(Math.min(W * 0.375, H * 0.30, (W / 2 - 8) / 1.38), 92, 330);
   L.str = clamp(H * 0.075, 30, 92);
   L.bowlW = clamp(L.half * 0.76, 78, 220);
   L.bowlH = L.bowlW * 0.56;
@@ -117,7 +118,8 @@ function layout() {
   const avail = W - inset - Math.max(8, W * 0.02);
   L.cardW = clamp(Math.min((avail - (n - 1) * L.gap) / n, 148), 44, 148);
   L.cardH = clamp(Math.min(L.cardW * 0.98, H * 0.195), 50, 116);
-  L.cardY = H - L.cardH - Math.max(8, H * 0.018);
+  // room below the cards for the Skolappar/Lgr22 links and the voice credit
+  L.cardY = H - L.cardH - Math.max(8, H * 0.018) - 40;
   const tot = n * L.cardW + (n - 1) * L.gap;
   const x0 = inset + Math.max(6, (avail - tot) / 2);
   L.cardX = (i) => x0 + L.cardW / 2 + i * (L.cardW + L.gap);
@@ -778,11 +780,16 @@ function drawFest() {
   drawKort();
   drawStjarnor();
   drawKotten(L.kX, L.kFeet, L.kSize, true);
-  text(ROST.fri, W / 2, L.signY + L.signFs * 1.55, clamp(W * 0.023, 10, 16), COL.dim);
+  // on a light pill, so the rope behind it does not run through the words
+  const friFs = clamp(W * 0.023, 10, 16), friY = L.signY + L.signFs * 1.55 + 4;
+  const friW = mw(ROST.fri, friFs) + friFs * 1.4;
+  rr(W / 2 - friW / 2, friY - friFs * 0.8, friW, friFs * 1.6, friFs * 0.8);
+  ctx.fillStyle = 'rgba(255,253,247,.88)'; ctx.fill();
+  text(ROST.fri, W / 2, friY, friFs, COL.dim);
 
   // "igen" uppe till vänster men under Kottens hörn, så fliken aldrig ligger på knappen
   const br = clamp(Math.min(W, H) * 0.062, 24, 50);
-  G.hits.push(drawVidare(12 + br, 84 + br, br, 'igen', COL.coral));
+  G.hits.push(drawVidare(12 + br, 100 + br, br, 'igen', COL.coral));
 }
 
 /* ---------------- spelregler ---------------- */
@@ -879,6 +886,7 @@ function nästaRunda() {
     G.screen = 'fest';
     G.klar = false;
     G.mode = 'fri';
+    G.hint = false;                         // the last round's hint does not follow into free play
     G.tray = shuffle(SORTER).slice(0, 4);
     G.vanster = []; G.hoger = [];
     G.ang = 0;

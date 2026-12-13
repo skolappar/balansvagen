@@ -11,7 +11,7 @@ window.__ROST = {
  "Den högra skålen vägde mest!": "balansvagen-10",
  "Sex stjärnor! Bra jobbat!": "balansvagen-11",
  "Lek fritt med vågen!": "balansvagen-12",
- "Den skålen har redan.": "balansvagen-13",
+ "Den skålen är Kottens!": "balansvagen-13",
  "sten": "balansvagen-14",
  "äpple": "balansvagen-15",
  "pinne": "balansvagen-16",
